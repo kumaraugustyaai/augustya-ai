@@ -1,0 +1,15 @@
+{
+  "name": "augustya-studio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An editorial, interactive portfolio for Augustya. Zero production dependencies.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "preview": "node scripts/dev.mjs --dist",
+    "refresh-previews": "node scripts/build.mjs --refresh",
+    "check": "node --check src/app.js && node --check src/interactions.js && node --check src/sculpture.js && node --test tests/*.test.mjs && node scripts/check.mjs"
+  }
+}

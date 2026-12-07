@@ -1,0 +1,391 @@
+[
+  {
+    "slug": "clinical-evidence",
+    "name": "The evidence engine",
+    "label": "Clinical document intelligence",
+    "short": "Turning fragmented patient records into traceable, time-aware evidence.",
+    "kind": "Evidence systems",
+    "art": "evidence",
+    "color": "#ba4b24",
+    "surface": "#f0e5d9",
+    "metric": "58%",
+    "metricLabel": "fewer medication temporal-status errors",
+    "status": "Deployed · ongoing maintenance",
+    "program": "$4.8M",
+    "workstream": "$1.1M",
+    "role": "Primary engineer · extraction, reconciliation & evaluation",
+    "stack": [
+      "Python",
+      "OCR",
+      "FastAPI",
+      "Distributed workers",
+      "Clinical NLP"
+    ],
+    "intro": "A patient history is not a pile of documents. It is a sequence of events, uncertain statements, corrections, and changing clinical states. This system preserves those distinctions.",
+    "problem": "A national healthcare services organization received scanned notes, duplicate pages, inconsistent dates, and conflicting statements. Early summarization prototypes mixed historical and current information and treated repeated documents as independent evidence.",
+    "ownership": "I owned the evidence representation, extraction and reconciliation services, and their evaluation framework. I technically supervised a junior analyst, a junior data scientist, and two developers. A senior architect reviewed major decisions; clinical specialists owned interpretation rules.",
+    "built": [
+      "An assertion-based evidence model retaining the source passage, page, clinical event time, document time, negation, uncertainty, and person described.",
+      "Medication and diagnosis status, with explicit links to duplicates, contradictions, and superseded information.",
+      "OCR, layout-aware parsing, specialized extraction, deterministic checks, and selective LLM processing. Ambiguous evidence routes to additional processing or human review.",
+      "Independent worker pools, queue backpressure, tenant limits, stable evidence identifiers, and incremental reprocessing."
+    ],
+    "finding": "A duplicated record could falsely increase the apparent strength of evidence. I traced the failure to evidence identity and reconciliation, then corrected how repeated records were represented.",
+    "evaluation": "Patient-disjoint evaluation included an institution held out from development and clinician-adjudicated temporal and contradiction cases. Citation correctness was assessed separately from citation presence.",
+    "results": [
+      [
+        "58%",
+        "fewer medication temporal-status errors versus the initial extraction-and-summary baseline"
+      ],
+      [
+        "20 min",
+        "less complete handling time per eligible packet, including corrections"
+      ],
+      [
+        "46%",
+        "lower model inference cost per page on a matched workload"
+      ],
+      [
+        "8M pages",
+        "monthly volume of the broader deployment, approximately 200,000 packets"
+      ]
+    ],
+    "economics": "The productivity calculation includes only 80,000 eligible packets per month. At 20 minutes saved and $65/hour, annualized gross staff-capacity value is $20.8M. Subtracting $3.5M in annual operating costs gives $17.3M annualized net capacity value, before implementation cost.",
+    "limitation": "Capacity value represents released reviewer time. Actual payroll savings were not established. The 8M-page volume belongs to the broader deployment, not a system I delivered alone.",
+    "leadership": "I trained the analyst in annotation and acceptance criteria, the data scientist in temporal error analysis, and the developers in idempotency and recovery. They acquired bounded evaluation and ingestion ownership under my review.",
+    "stages": [
+      {
+        "name": "Ingest",
+        "description": "Scanned notes and patient packets enter the processing pipeline. Independent worker pools and tenant-level limits handle burst arrivals."
+      },
+      {
+        "name": "Extract",
+        "description": "OCR and layout-aware parsing retain source passages and page locations. Specialized extraction and selective LLM processing produce clinical assertions."
+      },
+      {
+        "name": "Reconcile",
+        "description": "Event time, document time, negation, uncertainty, and subject identity stay separate. Duplicate and superseded information are explicitly linked."
+      },
+      {
+        "name": "Evaluate",
+        "description": "Patient-disjoint data, an institution held out from development, and clinician-adjudicated temporal cases test the system. Citation correctness is assessed separately."
+      },
+      {
+        "name": "Review",
+        "description": "Displayed assertions retain their source references. Ambiguous evidence receives additional processing or human review."
+      }
+    ]
+  },
+  {
+    "slug": "pharma-retrieval",
+    "name": "Beyond a relevant answer",
+    "label": "Pharmaceutical evidence synthesis",
+    "short": "Finding evidence that supports the claim—not just the topic.",
+    "kind": "Retrieval & research",
+    "art": "retrieval",
+    "color": "#435d4b",
+    "surface": "#e3e9e2",
+    "metric": "95%",
+    "metricLabel": "Evidence Recall@20 · up from 81%",
+    "status": "Deployed across participating teams",
+    "program": "$3.2M",
+    "workstream": "$850K",
+    "role": "Engineering lead · retrieval, reranking & evaluation",
+    "stack": [
+      "OpenSearch",
+      "Embeddings",
+      "Reranking",
+      "Python",
+      "LLM evaluation"
+    ],
+    "intro": "The right drug and disease are not enough. Evidence also has to match the population, comparator, endpoint, and treatment setting.",
+    "problem": "Medical affairs analysts researched publications, trial records, product documents, and internal references. Superficially convincing retrieval often returned the wrong study population or endpoint.",
+    "ownership": "I led retrieval, reranking, evidence selection, claim validation, and evaluation engineering. Application interfaces, source licensing, and organizational rollout had separate owners.",
+    "built": [
+      "Hybrid keyword and semantic search with a domain-adapted reranker trained on difficult relevance examples.",
+      "Structured extraction of populations, study arms, endpoints, and reported results.",
+      "Version and approval-status restrictions, claim-level citations, and explicit insufficient-evidence behavior.",
+      "Permissions enforced before source material entered model context."
+    ],
+    "finding": "Better evidence selection contributed more than additional prompt complexity. Retrieval errors needed to be separated from context, generation, and application failures.",
+    "evaluation": "Held-out questions excluded reranker-training and error-driven-development examples. Expert adjudication tested outdated sources, similar drug names, incorrect denominators, contradictory studies, and malicious document instructions.",
+    "results": [
+      [
+        "81 → 95%",
+        "Evidence Recall@20 on held-out evaluation"
+      ],
+      [
+        "8.7 → 1.6%",
+        "unsupported factual claims on expert-adjudicated answers"
+      ],
+      [
+        "50 min",
+        "less complete preparation time per eligible brief"
+      ],
+      [
+        "39%",
+        "lower cost per accepted draft"
+      ]
+    ],
+    "economics": "At 6,000 eligible briefs per month, 50 minutes saved, and a blended $150/hour, annualized gross specialist-capacity value is $9M. Annual operating costs of $1.8M leave $7.2M annualized net capacity value, before implementation cost.",
+    "limitation": "These were scoped evidence briefs and structured updates, not full systematic reviews. The blended rate includes loaded staff costs and contracted scientific review. Capacity estimates are not established payroll savings.",
+    "leadership": "I supervised an analyst, a data scientist, and a developer, coaching them to distinguish topical similarity from evidentiary support and attribute failures to the correct system component.",
+    "stages": [
+      {
+        "name": "Retrieve",
+        "description": "Hybrid keyword and semantic retrieval search the available evidence. Source permissions are enforced before material can enter model context."
+      },
+      {
+        "name": "Rerank",
+        "description": "A domain-adapted reranker uses hard relevance examples to distinguish topical similarity from evidentiary support."
+      },
+      {
+        "name": "Select",
+        "description": "Population, study arms, endpoints, results, approval status, and version guide evidence selection."
+      },
+      {
+        "name": "Validate",
+        "description": "Claim-level citations and explicit insufficient-evidence behavior accompany the draft. Conflicting evidence is preserved rather than silently resolved."
+      },
+      {
+        "name": "Evaluate",
+        "description": "Held-out questions test outdated sources, similar drug names, incorrect denominators, contradictions, and malicious document instructions."
+      }
+    ]
+  },
+  {
+    "slug": "patient-support",
+    "name": "The right next interaction",
+    "label": "Patient support prioritization",
+    "short": "Reliable risk estimates, point-in-time data, and a workflow measured in practice.",
+    "kind": "Applied ML",
+    "art": "signal",
+    "color": "#5650a2",
+    "surface": "#e7e5f1",
+    "metric": "28 → 47%",
+    "metricLabel": "recall at fixed outreach capacity",
+    "status": "Deployed after controlled evaluation",
+    "program": "$2.6M",
+    "workstream": "$650K",
+    "role": "Engineer · features, predictive modeling & batch scoring",
+    "stack": [
+      "SQL",
+      "LightGBM",
+      "scikit-learn",
+      "Calibration",
+      "Temporal evaluation"
+    ],
+    "intro": "A good prediction starts with an honest view of what was knowable at the time. A useful prediction also has to fit the capacity of the team acting on it.",
+    "problem": "Static outreach rules and fragmented case information made it difficult for patient services teams to prioritize outreach and prepare for interactions.",
+    "ownership": "In this earlier assignment, I owned feature engineering, predictive modeling, and batch scoring under senior data science review. I worked with application developers on the preparation workflow.",
+    "built": [
+      "Point-in-time joins and explicit observation windows after discovering features recorded after the prediction timestamp.",
+      "Reproducible cohorts and outcome definitions, logistic-regression and gradient-boosting baselines, and calibrated disengagement-risk estimates.",
+      "Ranking aligned with available outreach capacity, with versioned scoring inputs and outputs.",
+      "Monitoring for delayed data and changes in outcome prevalence."
+    ],
+    "finding": "Some of the most promising initial features leaked future information. Rebuilding the dataset was essential before any model comparison could be credible.",
+    "evaluation": "A temporal holdout measured ranking performance. A randomized workflow pilot split 6,000 participants equally between treatment and control and measured the combined prioritization workflow.",
+    "results": [
+      [
+        "28 → 47%",
+        "recall at fixed outreach capacity on a temporal holdout"
+      ],
+      [
+        "2.4 h → 21 min",
+        "batch scoring runtime"
+      ],
+      [
+        "28.0 → 33.2%",
+        "successful re-engagement in the randomized workflow pilot"
+      ],
+      [
+        "6 min",
+        "saved per eligible case-preparation event"
+      ]
+    ],
+    "economics": "Across 2.4M eligible preparation events annually, including repeat patient interactions, six minutes saved at $42/hour represents $10.08M in annualized capacity value. Vendor retirement removed $900K in annual expenditure. After $2.3M in operating costs, combined annualized net economic value is $8.68M, before implementation cost.",
+    "limitation": "The randomized comparison assessed the combined workflow, not the isolated model effect. Time savings include UI and integration improvements. Disengagement risk is not a causal estimate of intervention benefit; no revenue or clinical-outcome value was assigned to re-engagement.",
+    "leadership": "I coached a junior analyst on leakage detection and cohort validation and helped a developer deliver reproducible scoring and data-quality checks.",
+    "stages": [
+      {
+        "name": "Time-align",
+        "description": "Point-in-time joins and explicit observation windows exclude information that was unavailable at prediction time."
+      },
+      {
+        "name": "Model",
+        "description": "Logistic-regression and gradient-boosting baselines produce calibrated disengagement-risk estimates."
+      },
+      {
+        "name": "Prioritize",
+        "description": "Ranking aligns with the available outreach capacity. Risk is kept separate from the causal effect of intervention."
+      },
+      {
+        "name": "Score",
+        "description": "Versioned inputs and outputs make batch scoring reproducible. Data-quality checks detect late-arriving information."
+      },
+      {
+        "name": "Evaluate",
+        "description": "A temporal holdout tests ranking; a randomized 6,000-participant pilot measures the combined workflow. Monitoring tracks changing outcome prevalence."
+      }
+    ]
+  },
+  {
+    "slug": "medical-information",
+    "name": "Every step, accountable",
+    "label": "Auditable medical information",
+    "short": "Evidence-grounded drafting with explicit states, recoverable execution, and human approval.",
+    "kind": "Production workflows",
+    "art": "workflow",
+    "color": "#28677b",
+    "surface": "#deeaee",
+    "metric": "18 min",
+    "metricLabel": "less handling time in an 18,000-case evaluation",
+    "status": "Controlled production rollout",
+    "program": "$4.1M",
+    "workstream": "$950K",
+    "role": "Technical lead · workflow execution & selected integrations",
+    "stack": [
+      "FastAPI",
+      "PostgreSQL",
+      "Redis",
+      "State machines",
+      "Audit trails"
+    ],
+    "intro": "A model can draft a response. A production workflow must also know what ran, what failed, what changed, and who approved the result.",
+    "problem": "Medical information specialists spent time locating approved material, drafting responses, checking qualifications, and updating case records across separately governed client programs.",
+    "ownership": "I lead workflow execution, evidence-grounded drafting, and selected case-system integrations. Each client program retains its own access rules, source collections, and review responsibilities.",
+    "built": [
+      "Explicit states for classification, retrieval, drafting, validation, specialist review, and case updates.",
+      "Product-, geography-, and version-restricted retrieval, claim-level source tracking, and checks for missing qualifications or inconsistent figures.",
+      "Checkpointed execution, idempotent external writes, and reconciliation after ambiguous API failures.",
+      "Reproducible records of sources, drafts, edits, and approvals. Models have no independent authority to send external responses."
+    ],
+    "finding": "An ambiguous API failure is not proof that a write did not happen. Recovery needs reconciliation and stable operation identifiers before retrying.",
+    "evaluation": "An 18,000-case cohort records an average 18-minute handling-time reduction including specialist review and corrections. Comparisons account for case category and complexity; residual selection differences remain.",
+    "results": [
+      [
+        "18,000",
+        "cases in the evaluation cohort"
+      ],
+      [
+        "18 min",
+        "average handling-time reduction, including review and corrections"
+      ],
+      [
+        "30,000",
+        "eligible cases per month across participating programs"
+      ],
+      [
+        "Required",
+        "specialist approval before external responses"
+      ]
+    ],
+    "economics": "The observed cohort represents $783K in staff-capacity value at $145/hour. Extrapolated to 30,000 cases monthly, the same improvement implies $15.66M annualized gross capacity value. After $3.2M annual operating costs, estimated annualized net capacity value is $12.46M, before implementation cost.",
+    "limitation": "This is a controlled rollout. Annualized estimates are not a completed year of realized savings. Residual selection differences limit causal interpretation.",
+    "leadership": "I supervise a business analyst and two developers, with training in exception specifications, state transitions, failure injection, integration debugging, and recovery.",
+    "stages": [
+      {
+        "name": "Classify",
+        "description": "Explicit workflow states classify the request while retaining each client program’s access and review boundaries."
+      },
+      {
+        "name": "Retrieve",
+        "description": "Evidence is restricted by product, geography, version, and approval status."
+      },
+      {
+        "name": "Draft",
+        "description": "Drafting preserves claim-level source tracking. Models have no independent authority to send an external response."
+      },
+      {
+        "name": "Validate",
+        "description": "Checks identify omitted qualifications and inconsistent figures. Checkpoints make interrupted execution recoverable."
+      },
+      {
+        "name": "Approve",
+        "description": "A specialist reviews and approves the response. Sources, drafts, edits, and approvals remain reproducible."
+      },
+      {
+        "name": "Update",
+        "description": "External writes use stable operation identifiers. Ambiguous API failures are reconciled before a retry."
+      }
+    ]
+  },
+  {
+    "slug": "evaluation-platform",
+    "name": "Evidence before release",
+    "label": "Shared AI evaluation infrastructure",
+    "short": "Making failure attribution and release evidence consistent across delivery teams.",
+    "kind": "Evaluation & tooling",
+    "art": "evaluation",
+    "color": "#836326",
+    "surface": "#eee9da",
+    "metric": "18 teams",
+    "metricLabel": "broader platform adoption · 4 reference integrations supported directly",
+    "status": "Maintained within an internal platform program",
+    "program": "$1.9M",
+    "workstream": "$550K",
+    "role": "Component owner · evaluation contracts, attribution & Python SDK",
+    "stack": [
+      "Python SDK",
+      "Dataset versioning",
+      "CI/CD",
+      "Statistical testing",
+      "Observability"
+    ],
+    "intro": "A score can tell you something changed. A useful evaluation system tells you what changed, where it happened, and whether the comparison is credible.",
+    "problem": "Delivery teams maintained inconsistent evaluation scripts, model interfaces, and release evidence, making failures hard to attribute and duplicating setup work.",
+    "ownership": "I created and maintain evaluation contracts, failure-attribution components, and a Python SDK within an existing platform initiative. I directly supported four reference integrations; the broader platform team extended adoption to 18 teams.",
+    "built": [
+      "Versioned datasets and annotation history, with patient-, institution-, and time-aware split checks.",
+      "Separate extraction, retrieval, generation, and execution evaluation, paired release comparisons, and automated evaluators checked against expert judgments.",
+      "Latency and cost regression reports, privacy-reviewed examples, and consistent release evidence.",
+      "Failure attribution that distinguishes absent corpus evidence, retrieval misses, context-selection errors, generation errors, and downstream defects."
+    ],
+    "finding": "A single end-to-end score hides distinct failure mechanisms. Component-level evaluation helps teams choose the right intervention and avoid prompt changes that cannot fix missing evidence.",
+    "evaluation": "Release comparisons use versioned data and paired outputs. Evaluation contracts make split integrity, annotation provenance, expert agreement, latency, and cost visible alongside quality.",
+    "results": [
+      [
+        "4",
+        "reference integrations supported directly"
+      ],
+      [
+        "18 teams",
+        "adoption achieved by the broader platform team"
+      ],
+      [
+        "7,560 h",
+        "one-time setup effort avoided across the program"
+      ],
+      [
+        "120 h",
+        "average recurring effort reduction per team per month"
+      ]
+    ],
+    "economics": "Program-wide, the one-time setup benefit is valued at $831,600. Recurring engineering-capacity value is approximately $2.85M annually, with $1.2M in workload-normalized internal expenditure reductions and $750K operating costs, for approximately $3.30M recurring annualized net economic value.",
+    "limitation": "These economics belong to the platform program and include infrastructure consolidation and other teams’ work. I do not manage the 18 teams or own the entire platform. Expenditure reductions exclude client production costs counted in other projects.",
+    "leadership": "The shared SDK and evaluation contracts let teams acquire independent ownership of reproducible evaluation and release evidence while retaining explicit boundaries between components.",
+    "stages": [
+      {
+        "name": "Version",
+        "description": "Datasets and annotation history are versioned. Patient-, institution-, and time-aware split checks establish the comparison."
+      },
+      {
+        "name": "Evaluate",
+        "description": "Extraction, retrieval, generation, and execution are evaluated separately rather than hidden in one aggregate score."
+      },
+      {
+        "name": "Attribute",
+        "description": "Failures are distinguished as missing corpus evidence, retrieval misses, context selection, generation, or downstream application defects."
+      },
+      {
+        "name": "Compare",
+        "description": "Paired release comparisons include latency, cost, quality, and automated evaluators checked against expert judgments."
+      },
+      {
+        "name": "Release",
+        "description": "Consistent release evidence and privacy-reviewed regression examples help teams independently own their integrations."
+      }
+    ]
+  }
+]
